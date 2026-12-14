@@ -1,55 +1,41 @@
 class Solution {
     public int minPathSum(int[][] grid) {
+        /*
+        lets define the dp state.
+        
+        given min sum from top left(0,0) to bottom right(m-1,n-1)
+        
+        so let dp[i][j] -> sum of path from i and j to dest
+
+        so for tabulation we need 2 loops from m-1, n-1 to 0,0
+
+        then we have to cal right and bottom, which ever is smallest pick that
+        
+
+        */
+        return f(grid); 
+    }
+    int f(int[][] grid){
         int m = grid.length;
         int n = grid[0].length;
-        int[][]dp =new int[m][n];
-        for(int i=0; i<m; i++){
-            Arrays.fill(dp[i], -1);
+
+        int[][] dp = new int[m+1][n+1];
+
+        //start traversal 
+        for(int i=m-1; i>=0; i--){
+            for(int j=n-1; j>=0; j--){
+                
+                if(i==m-1 && j==n-1){
+                    dp[i][j] = grid[m-1][n-1];
+                    continue;
+                }
+                int right = Integer.MAX_VALUE, down = Integer.MAX_VALUE;
+                if(j<n-1) right = dp[i][j+1];
+                if(i<m-1) down = dp[i+1][j];
+
+                dp[i][j] = grid[i][j] + Math.min(right, down);
+            }
         }
-        // return f(grid, m-1, n-1, dp);
-        // return f2(grid, m, n);
-        return f3(grid, m, n);
-    }
-    int f(int[][]grid, int i, int j, int[][] dp){
-        if(i==0 && j==0) return grid[0][0];
-        if(i<0 || j<0) return Integer.MAX_VALUE; 
-        if(dp[i][j] != -1) return dp[i][j];
-
-        int up = f(grid, i-1, j, dp);
-        int left = f(grid, i, j-1, dp);
-
-        return dp[i][j] = Math.min(up, left) + grid[i][j];
-    }
-        int f2(int[][]grid, int m, int n){
-            int dp[][] = new int[m][n];
-            for(int i=0; i<m; i++){
-                for(int j=0; j<n; j++){
-                    if(i==0 && j==0) dp[i][j] = grid[0][0];
-                    else{
-                        int up= Integer.MAX_VALUE, left =  Integer.MAX_VALUE;
-                        if(i>0) up =  dp[i-1][j];
-                        if(j>0) left = dp[i][j-1];
-                        dp[i][j] = Math.min(up, left) + grid[i][j];
-                    }
-                }
-            }   
-            return dp[m-1][n-1];
-    }
-     int f3(int[][]grid, int m, int n){
-            int[] prev = new int[m];
-            for(int i=0; i<m; i++){
-                int[] curr = new int[n];
-                for(int j=0; j<n; j++){
-                    if(i==0 && j==0) curr[i] = grid[0][0];
-                    else{
-                        int up= Integer.MAX_VALUE, left =  Integer.MAX_VALUE;
-                        if(i>0) up =  prev[j];
-                        if(j>0) left = curr[j-1];
-                        curr[j] = Math.min(up, left) + grid[i][j];
-                    }
-                }
-                prev = curr;
-            }   
-            return prev[n-1];
+        return dp[0][0];
     }
 }
